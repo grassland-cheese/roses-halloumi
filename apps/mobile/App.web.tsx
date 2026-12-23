@@ -560,12 +560,7 @@ function renderPublicPage(
     case 'home':
     default:
       return (
-        <HomePage
-          onNavigate={onNavigate}
-          shopProducts={cart.shopProducts}
-          quantities={cart.quantities}
-          adjustQuantity={cart.adjustQuantity}
-        />
+        <HomePage onNavigate={onNavigate} />
       );
   }
 }
@@ -971,12 +966,7 @@ function Dashboard({ session, onSignOut }: { session: SessionState; onSignOut: (
     case 'home':
     default:
       content = (
-        <HomePage
-          onNavigate={setPage}
-          shopProducts={shopProducts}
-          quantities={quantities}
-          adjustQuantity={adjustQuantity}
-        />
+        <HomePage onNavigate={setPage} />
       );
       break;
   }
@@ -1196,22 +1186,11 @@ function TrustBar() {
   );
 }
 
-function HomePage({
-  onNavigate,
-  shopProducts = [],
-  quantities,
-  adjustQuantity,
-}: {
-  onNavigate: (page: any) => void;
-  shopProducts: ShopProductView[];
-  quantities: Record<number, number>;
-  adjustQuantity: (productId: number, nextQuantity: number) => void;
-}) {
+function HomePage({ onNavigate }: { onNavigate: (page: any) => void }) {
   return (
     <>
       <HeroSection onPrimary={() => onNavigate('shop')} onSecondary={() => onNavigate('about')} />
       <TrustBar />
-      <PublicShopSection onNavigate={onNavigate} shopProducts={shopProducts} quantities={quantities} adjustQuantity={adjustQuantity} />
       <WhyGrasslandSection />
       <StorySection />
       <WholesaleSection onNavigate={onNavigate} />
@@ -1297,62 +1276,6 @@ function HeroSection({ onPrimary, onSecondary }: { onPrimary: () => void; onSeco
         {heroOverlayContent}
       </ImageBackground>
     </View>
-  );
-}
-
-function PublicShopSection({
-  onNavigate,
-  shopProducts = [],
-  quantities,
-  adjustQuantity,
-}: {
-  onNavigate: (page: any) => void;
-  shopProducts?: ShopProductView[] | null;
-  quantities: Record<number, number>;
-  adjustQuantity: (productId: number, nextQuantity: number) => void;
-}) {
-  const { width } = useWindowDimensions();
-  const isMobile = shouldUseMobileStyles(width);
-  // Defensive default: shopProducts should always be an array by the time it reaches this
-  // component (it is derived from a fixed list of product specs, never directly from the
-  // API response), but a missing/null prop here previously crashed the whole app with
-  // "shopProducts.map is not a function". Never let a data-flow regression upstream take
-  // down the homepage (and, transitively, customer login) again. The `= []` default only
-  // covers `undefined`, so `?? []` below also guards against an explicit `null`.
-  const safeShopProducts = shopProducts ?? [];
-
-  if (safeShopProducts.length === 0) {
-    return (
-      <SectionShell eyebrow="Shop Halloumi" title="Shop Grassland Cheese Halloumi" description="A focused halloumi range with three retail sizes, priced and ready to order.">
-        <Text style={styles.metaText}>Halloumi products are not available right now. Please check back shortly.</Text>
-      </SectionShell>
-    );
-  }
-
-  return (
-    <SectionShell eyebrow="Shop Halloumi" title="Shop Grassland Cheese Halloumi" description="A focused halloumi range with three retail sizes, priced and ready to order.">
-      <View style={[styles.productGrid, isMobile && styles.productGridMobile]}>
-        {safeShopProducts.map((product) => {
-          const backendProduct = product.product;
-          const quantity = backendProduct ? quantities[backendProduct.id] ?? 0 : 0;
-          return (
-            <ProductCard
-              key={product.slug}
-              product={product}
-              quantity={quantity}
-              onAdd={(amount) => {
-                if (!backendProduct) {
-                  return;
-                }
-                adjustQuantity(backendProduct.id, quantity + amount);
-              }}
-              disabled={!backendProduct}
-              ctaLabel={backendProduct ? 'Add to Cart' : 'Available Soon'}
-            />
-          );
-        })}
-      </View>
-    </SectionShell>
   );
 }
 
