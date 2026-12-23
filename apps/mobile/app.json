@@ -39,6 +39,8 @@
       "blockedPermissions": ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
     },
     "web": {
+      "name": "Grassland Cheese | Premium New Zealand Halloumi",
+      "description": "Premium New Zealand halloumi from Grassland Cheese, Auckland — made for grilling, frying and sharing.",
       "favicon": "./assets/grassland-cheese-logo.png"
     }
   }
