@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentProps, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -135,6 +135,8 @@ type ShopProductSpec = {
   slug: '1kg' | '500g' | '200g';
   name: string;
   size: string;
+  unitPriceLabel: string;
+  badge?: string;
   description: string;
   detail: string;
   image: ImageSourcePropType;
@@ -207,6 +209,8 @@ const shopProductSpecs: ShopProductSpec[] = [
     slug: '1kg',
     name: 'Grassland Cheese Halloumi — 1kg',
     size: '1 kg',
+    unitPriceLabel: '$25.00/kg',
+    badge: 'Best value',
     description: 'A generous halloumi format for bigger family meals, grilling trays, and sharing platters.',
     detail: 'Designed for customers who want a larger halloumi format ready for slicing, grilling, frying, and sharing.',
     image: halloumi1kgImage,
@@ -215,6 +219,7 @@ const shopProductSpecs: ShopProductSpec[] = [
     slug: '500g',
     name: 'Grassland Cheese Halloumi — 500g',
     size: '500 g',
+    unitPriceLabel: '$30.00/kg',
     description: 'A versatile mid-size halloumi option for weeknight meals, salads, and pan-frying.',
     detail: 'A balanced everyday halloumi size that suits quick dinners, lunch plates, and smaller entertaining moments.',
     image: halloumi500gImage,
@@ -223,6 +228,7 @@ const shopProductSpecs: ShopProductSpec[] = [
     slug: '200g',
     name: 'Grassland Cheese Halloumi — 200g',
     size: '200 g',
+    unitPriceLabel: '$30.00/kg',
     description: 'A smaller halloumi size that is ideal for lighter meals, snacks, and trial purchases.',
     detail: 'A compact halloumi option for individual meals, smaller households, or customers trying the range for the first time.',
     image: halloumi200gImage,
@@ -554,12 +560,7 @@ function renderPublicPage(
     case 'home':
     default:
       return (
-        <HomePage
-          onNavigate={onNavigate}
-          shopProducts={cart.shopProducts}
-          quantities={cart.quantities}
-          adjustQuantity={cart.adjustQuantity}
-        />
+        <HomePage onNavigate={onNavigate} />
       );
   }
 }
@@ -965,12 +966,7 @@ function Dashboard({ session, onSignOut }: { session: SessionState; onSignOut: (
     case 'home':
     default:
       content = (
-        <HomePage
-          onNavigate={setPage}
-          shopProducts={shopProducts}
-          quantities={quantities}
-          adjustQuantity={adjustQuantity}
-        />
+        <HomePage onNavigate={setPage} />
       );
       break;
   }
@@ -999,11 +995,16 @@ function SiteScreen({
 }) {
   const { width } = useWindowDimensions();
   const isCompact = width < 960;
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [currentPage]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
-      <ScrollView style={styles.siteScroll} contentContainerStyle={styles.siteContent}>
+      <ScrollView ref={scrollRef} style={styles.siteScroll} contentContainerStyle={styles.siteContent}>
         <View style={[styles.siteInner, shouldUseMobileStyles(width) && styles.siteInnerMobile]}>
           <SiteHeader
             currentPage={currentPage}
@@ -1042,6 +1043,7 @@ function SiteHeader({
   
   // Mobile and desktop navigation items
   const mainNavItems: Array<{ label: string; page: SignedInPage | PublicPage; shortLabel?: string }> = [
+    { label: 'Home', page: 'home', shortLabel: 'Home' },
     { label: 'Shop', page: 'shop', shortLabel: 'Shop' },
     { label: 'Recipes', page: 'recipes', shortLabel: 'Recipes' },
     { label: session ? 'Account' : 'Login', page: 'account', shortLabel: session ? 'Account' : 'Login' },
@@ -1050,14 +1052,14 @@ function SiteHeader({
 
   return (
     <View style={[styles.headerShell, isCompact && styles.headerShellCompact]}>
-      <Pressable style={styles.brandLockup} onPress={() => onNavigate('home')}>
+      <Pressable style={styles.brandLockup} onPress={() => onNavigate('home')} accessibilityRole="button" accessibilityLabel="Grassland Cheese home">
         <Image source={grasslandLogo} style={[styles.headerLogo, isMobile && styles.headerLogoMobile]} resizeMode="contain" accessibilityLabel="Grassland Cheese logo" />
       </Pressable>
       <View style={[styles.navRow, isMobile && styles.navRowMobile]}>
         {mainNavItems.map((item) => {
           const selected = item.page === currentPage;
           return (
-            <Pressable key={item.page} style={[styles.navButton, isMobile && styles.navButtonMobile, selected && styles.navButtonActive]} onPress={() => onNavigate(item.page)}>
+            <Pressable key={item.page} style={[styles.navButton, isMobile && styles.navButtonMobile, selected && styles.navButtonActive]} onPress={() => onNavigate(item.page)} accessibilityRole="button" accessibilityLabel={item.page === 'home' ? 'Home' : item.label} accessibilityState={{ selected }}>
               <Text style={[styles.navButtonText, isMobile && styles.navButtonTextMobile, selected && styles.navButtonTextActive]} numberOfLines={1}>{item.label}</Text>
             </Pressable>
           );
@@ -1106,6 +1108,7 @@ function SiteFooter({
     url: string;
   };
   const footerLinks: Array<{ label: string; page: SignedInPage | PublicPage; shortLabel?: string }> = [
+    { label: 'Home', page: 'home', shortLabel: 'Home' },
     { label: 'Shop', page: 'shop', shortLabel: 'Shop' },
     { label: 'Recipes', page: 'recipes', shortLabel: 'Recipes' },
     { label: 'Wholesale', page: 'wholesale', shortLabel: 'Wholesale' },
@@ -1166,28 +1169,25 @@ function SiteFooter({
           ))}
         </View>
       </View>
-      <Text style={[styles.footerMeta, isMobile && styles.footerMetaMobile]}>Grassland Cheese halloumi recipes are inspiration only and never sold as products.</Text>
+      <Text style={[styles.footerMeta, isMobile && styles.footerMetaMobile]}>Premium New Zealand halloumi — Auckland, New Zealand · info@grasslandcheese.com</Text>
     </View>
   );
 }
 
-function HomePage({
-  onNavigate,
-  shopProducts = [],
-  quantities,
-  adjustQuantity,
-}: {
-  onNavigate: (page: any) => void;
-  shopProducts: ShopProductView[];
-  quantities: Record<number, number>;
-  adjustQuantity: (productId: number, nextQuantity: number) => void;
-}) {
+function TrustBar() {
+  return (
+    <View style={styles.trustBar}>
+      <Text style={styles.trustBarText}>NZ-made · Halal · MPI-registered · Non-animal rennet</Text>
+    </View>
+  );
+}
+
+function HomePage({ onNavigate }: { onNavigate: (page: any) => void }) {
   return (
     <>
       <HeroSection onPrimary={() => onNavigate('shop')} onSecondary={() => onNavigate('about')} />
-      <PublicShopSection onNavigate={onNavigate} shopProducts={shopProducts} quantities={quantities} adjustQuantity={adjustQuantity} />
+      <TrustBar />
       <WhyGrasslandSection />
-      <RecipesSection onNavigate={onNavigate} />
       <StorySection />
       <WholesaleSection onNavigate={onNavigate} />
     </>
@@ -1275,65 +1275,6 @@ function HeroSection({ onPrimary, onSecondary }: { onPrimary: () => void; onSeco
   );
 }
 
-function PublicShopSection({
-  onNavigate,
-  shopProducts = [],
-  quantities,
-  adjustQuantity,
-}: {
-  onNavigate: (page: any) => void;
-  shopProducts?: ShopProductView[] | null;
-  quantities: Record<number, number>;
-  adjustQuantity: (productId: number, nextQuantity: number) => void;
-}) {
-  const { width } = useWindowDimensions();
-  const isMobile = shouldUseMobileStyles(width);
-  // Defensive default: shopProducts should always be an array by the time it reaches this
-  // component (it is derived from a fixed list of product specs, never directly from the
-  // API response), but a missing/null prop here previously crashed the whole app with
-  // "shopProducts.map is not a function". Never let a data-flow regression upstream take
-  // down the homepage (and, transitively, customer login) again. The `= []` default only
-  // covers `undefined`, so `?? []` below also guards against an explicit `null`.
-  const safeShopProducts = shopProducts ?? [];
-
-  if (safeShopProducts.length === 0) {
-    return (
-      <SectionShell eyebrow="Shop Halloumi" title="Shop Grassland Cheese Halloumi" description="A focused halloumi range with three retail sizes, priced and ready to order.">
-        <Text style={styles.metaText}>Halloumi products are not available right now. Please check back shortly.</Text>
-      </SectionShell>
-    );
-  }
-
-  return (
-    <SectionShell eyebrow="Shop Halloumi" title="Shop Grassland Cheese Halloumi" description="A focused halloumi range with three retail sizes, priced and ready to order.">
-      <View style={[styles.productGrid, isMobile && styles.productGridMobile]}>
-        {safeShopProducts.map((product) => {
-          const backendProduct = product.product;
-          const quantity = backendProduct ? quantities[backendProduct.id] ?? 0 : 0;
-          return (
-            <ProductCard
-              key={product.slug}
-              product={product}
-              quantity={quantity}
-              onAdd={() => {
-                if (!backendProduct) {
-                  return;
-                }
-                adjustQuantity(backendProduct.id, quantity + 1);
-              }}
-              onOpenDetails={() => onNavigate('shop')}
-              onIncrease={backendProduct ? () => adjustQuantity(backendProduct.id, quantity + 1) : undefined}
-              onDecrease={backendProduct ? () => adjustQuantity(backendProduct.id, quantity - 1) : undefined}
-              disabled={!backendProduct}
-              ctaLabel={backendProduct ? 'Add to Cart' : 'Available Soon'}
-            />
-          );
-        })}
-      </View>
-    </SectionShell>
-  );
-}
-
 function PublicShopPage({
   onNavigate,
   shopProducts = [],
@@ -1359,6 +1300,7 @@ function PublicShopPage({
         {!isLoading && safeShopProducts.length === 0 ? (
           <Text style={styles.metaText}>Halloumi products are not available right now. Please check back shortly.</Text>
         ) : null}
+        <TrustBar />
         <View style={[styles.productGrid, isMobile && styles.productGridMobile]}>
           {safeShopProducts.map((product) => {
             const backendProduct = product.product;
@@ -1368,15 +1310,12 @@ function PublicShopPage({
                 key={product.slug}
                 product={product}
                 quantity={quantity}
-                onAdd={() => {
+                onAdd={(amount) => {
                   if (!backendProduct) {
                     return;
                   }
-                  adjustQuantity(backendProduct.id, quantity + 1);
+                  adjustQuantity(backendProduct.id, quantity + amount);
                 }}
-                onOpenDetails={() => {}}
-                onIncrease={backendProduct ? () => adjustQuantity(backendProduct.id, quantity + 1) : undefined}
-                onDecrease={backendProduct ? () => adjustQuantity(backendProduct.id, quantity - 1) : undefined}
                 disabled={!backendProduct}
                 ctaLabel={backendProduct ? 'Add to Cart' : 'Available Soon'}
               />
@@ -1384,8 +1323,8 @@ function PublicShopPage({
           })}
         </View>
         <View style={[styles.noticeCard, isMobile && styles.noticeCardMobile]}>
-          <Text style={[styles.noticeTitle, isMobile && styles.noticeTitleMobile]}>Halloumi only</Text>
-          <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Recipes and food photography remain inspiration only and are never shown as products, prices, cart items, or orderable dishes.</Text>
+          <Text style={[styles.noticeTitle, isMobile && styles.noticeTitleMobile]}>Serving suggestion</Text>
+          <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Recipes show ways to enjoy our halloumi.</Text>
         </View>
       </SectionShell>
       <WholesaleSection onNavigate={onNavigate} />
@@ -1439,7 +1378,7 @@ function ShopPage({
 
   return (
     <>
-      <SectionShell eyebrow="Shop Halloumi" title="Shop Grassland Cheese Halloumi" description="Only three customer-facing halloumi products are shown here. If a matching live product is not available from the backend yet, the card stays in an available soon state.">
+      <SectionShell eyebrow="Shop Halloumi" title="Shop Grassland Cheese Halloumi" description="Choose your halloumi size, add it to your cart, and complete checkout.">
         {isStaff ? (
           <View style={styles.inlineCard}>
             <Text style={styles.inlineCardTitle}>Order for customer</Text>
@@ -1483,7 +1422,7 @@ function ShopPage({
           <View style={styles.inlineCardColumn}>
             <View style={styles.inlineCard}>
               <Text style={styles.inlineCardTitle}>Shop note</Text>
-              <Text style={styles.metaText}>Recipes stay informational only and never move into the cart or checkout.</Text>
+              <Text style={styles.metaText}>Need serving ideas? See our recipes for ways to enjoy Grassland Cheese halloumi.</Text>
               <Pressable style={styles.secondaryButton} onPress={() => onNavigate('cart')}>
                 <Text style={styles.secondaryButtonLabel}>View Cart & Checkout</Text>
               </Pressable>
@@ -1495,23 +1434,11 @@ function ShopPage({
           <ProductDetailCard
             product={featuredProduct}
             quantity={featuredProduct.product ? quantities[featuredProduct.product.id] ?? 0 : 0}
-            onAdd={() => {
+            onAdd={(amount) => {
               if (!featuredProduct.product) {
                 return;
               }
-              adjustQuantity(featuredProduct.product.id, (quantities[featuredProduct.product.id] ?? 0) + 1);
-            }}
-            onIncrease={() => {
-              if (!featuredProduct.product) {
-                return;
-              }
-              adjustQuantity(featuredProduct.product.id, (quantities[featuredProduct.product.id] ?? 0) + 1);
-            }}
-            onDecrease={() => {
-              if (!featuredProduct.product) {
-                return;
-              }
-              adjustQuantity(featuredProduct.product.id, (quantities[featuredProduct.product.id] ?? 0) - 1);
+              adjustQuantity(featuredProduct.product.id, (quantities[featuredProduct.product.id] ?? 0) + amount);
             }}
             onClose={() => setSelectedProductSlug(null)}
           />
@@ -1530,23 +1457,13 @@ function ShopPage({
                 key={product.slug}
                 product={product}
                 quantity={quantity}
-                onAdd={() => {
+                onAdd={(amount) => {
                   if (!backendProduct) {
                     return;
                   }
-                  adjustQuantity(backendProduct.id, (quantities[backendProduct.id] ?? 0) + 1);
+                  adjustQuantity(backendProduct.id, (quantities[backendProduct.id] ?? 0) + amount);
                 }}
                 onOpenDetails={() => setSelectedProductSlug(product.slug)}
-                onIncrease={
-                  backendProduct
-                    ? () => adjustQuantity(backendProduct.id, (quantities[backendProduct.id] ?? 0) + 1)
-                    : undefined
-                }
-                onDecrease={
-                  backendProduct
-                    ? () => adjustQuantity(backendProduct.id, (quantities[backendProduct.id] ?? 0) - 1)
-                    : undefined
-                }
                 disabled={!backendProduct}
                 ctaLabel={backendProduct ? 'Add to Cart' : 'Available Soon'}
               />
@@ -1563,23 +1480,39 @@ function ProductCard({
   quantity,
   onAdd,
   onOpenDetails,
-  onIncrease,
-  onDecrease,
   disabled,
   ctaLabel,
 }: {
   product: ShopProductView;
   quantity: number;
-  onAdd: () => void;
-  onOpenDetails: () => void;
-  onIncrease?: () => void;
-  onDecrease?: () => void;
+  onAdd: (amount: number) => void;
+  onOpenDetails?: () => void;
   disabled: boolean;
   ctaLabel: string;
 }) {
   const { width } = useWindowDimensions();
   const isMobile = shouldUseMobileStyles(width);
-  
+  const [pendingQty, setPendingQty] = useState(1);
+  const [added, setAdded] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+
+  useEffect(() => {
+    if (!added) {
+      return;
+    }
+    const timer = setTimeout(() => setAdded(false), 2000);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  function handleAdd() {
+    if (disabled) {
+      return;
+    }
+    onAdd(pendingQty);
+    setAdded(true);
+    setPendingQty(1);
+  }
+
   return (
     <View style={[styles.productCard, isMobile && styles.productCardMobile]}>
       <View style={[styles.productLogoPanel, isMobile && styles.productLogoPanelMobile]}>
@@ -1588,25 +1521,44 @@ function ProductCard({
       <Text style={[styles.productCardName, isMobile && styles.productCardNameMobile]} numberOfLines={isMobile ? 2 : 3}>{product.name}</Text>
       <Text style={[styles.productCardDescription, isMobile && styles.productCardDescriptionMobile]} numberOfLines={isMobile ? 2 : undefined}>{product.description}</Text>
       <Text style={[styles.productCardPrice, isMobile && styles.productCardPriceMobile]}>{formatPrice(product.product)}</Text>
+      <Text style={styles.unitPriceText}>{product.unitPriceLabel}</Text>
+      {product.badge ? (
+        <View style={styles.bestValueBadge}>
+          <Text style={styles.bestValueBadgeText}>{product.badge}</Text>
+        </View>
+      ) : null}
       <View style={styles.productActionsRow}>
-        <Pressable style={styles.detailsButton} onPress={onOpenDetails}>
-          <Text style={styles.detailsButtonLabel}>Product details</Text>
+        <Pressable
+          style={styles.detailsButton}
+          onPress={onOpenDetails ?? (() => setShowDetails((current) => !current))}
+          accessibilityState={onOpenDetails ? undefined : { expanded: showDetails }}
+        >
+          <Text style={styles.detailsButtonLabel}>{!onOpenDetails && showDetails ? 'Hide details' : 'Product details'}</Text>
         </Pressable>
       </View>
+      {!onOpenDetails && showDetails ? (
+        <View style={styles.productDetailsPanel}>
+          <Text style={styles.productDetailsText}>Ingredients: pasteurised cow's milk, salt, non-animal rennet.</Text>
+          <Text style={styles.productDetailsText}>Contains: milk.</Text>
+          <Text style={styles.productDetailsText}>Keep refrigerated. Use within 3 days of opening.</Text>
+          <Text style={styles.productDetailsText}>Slice and grill or fry until golden.</Text>
+        </View>
+      ) : null}
       <View style={styles.quantityPanel}>
         <Text style={styles.quantityPanelLabel}>Quantity</Text>
         <View style={styles.quantityRow}>
-          <Pressable disabled={!onDecrease || disabled} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, disabled && styles.disabledButton]} onPress={onDecrease}>
+          <Pressable disabled={disabled || pendingQty <= 1} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, (disabled || pendingQty <= 1) && styles.disabledButton]} onPress={() => setPendingQty((current) => Math.max(1, current - 1))}>
             <Text style={[styles.quantityLabel, isMobile && styles.quantityLabelMobile]}>-</Text>
           </Pressable>
-          <Text style={styles.quantityValue}>{quantity}</Text>
-          <Pressable disabled={!onIncrease || disabled} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, disabled && styles.disabledButton]} onPress={onIncrease}>
+          <Text style={styles.quantityValue}>{pendingQty}</Text>
+          <Pressable disabled={disabled} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, disabled && styles.disabledButton]} onPress={() => setPendingQty((current) => current + 1)}>
             <Text style={[styles.quantityLabel, isMobile && styles.quantityLabelMobile]}>+</Text>
           </Pressable>
         </View>
       </View>
-      <Pressable disabled={disabled || quantity === 0} style={[styles.primaryButton, isMobile && styles.primaryButtonMobile, (disabled || quantity === 0) && styles.disabledPrimaryButton]} onPress={onAdd}>
-        <Text style={[styles.primaryButtonLabel, isMobile && styles.primaryButtonLabelMobile]}>{ctaLabel}</Text>
+      {quantity > 0 ? <Text style={styles.inCartText}>In cart: {quantity}</Text> : null}
+      <Pressable disabled={disabled} style={[styles.primaryButton, isMobile && styles.primaryButtonMobile, disabled && styles.disabledPrimaryButton]} onPress={handleAdd}>
+        <Text style={[styles.primaryButtonLabel, isMobile && styles.primaryButtonLabelMobile]}>{added ? 'Added to cart \u2713' : ctaLabel}</Text>
       </Pressable>
     </View>
   );
@@ -1616,20 +1568,35 @@ function ProductDetailCard({
   product,
   quantity,
   onAdd,
-  onIncrease,
-  onDecrease,
   onClose,
 }: {
   product: ShopProductView;
   quantity: number;
-  onAdd: () => void;
-  onIncrease: () => void;
-  onDecrease: () => void;
+  onAdd: (amount: number) => void;
   onClose: () => void;
 }) {
   const { width } = useWindowDimensions();
   const isMobile = shouldUseMobileStyles(width);
   const isAvailable = Boolean(product.product);
+  const [pendingQty, setPendingQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    if (!added) {
+      return;
+    }
+    const timer = setTimeout(() => setAdded(false), 2000);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  function handleAdd() {
+    if (!isAvailable) {
+      return;
+    }
+    onAdd(pendingQty);
+    setAdded(true);
+    setPendingQty(1);
+  }
 
   return (
     <View style={[styles.productDetailCard, isMobile && styles.productDetailCardMobile]}>
@@ -1648,17 +1615,30 @@ function ProductDetailCard({
       <Text style={styles.productCardSize}>{product.size}</Text>
       <Text style={[styles.productCardDescription, isMobile && styles.productCardDescriptionMobile]}>{product.detail}</Text>
       <Text style={[styles.productCardPrice, isMobile && styles.productCardPriceMobile]}>{formatPrice(product.product)}</Text>
+      <Text style={styles.unitPriceText}>{product.unitPriceLabel}</Text>
+      {product.badge ? (
+        <View style={styles.bestValueBadge}>
+          <Text style={styles.bestValueBadgeText}>{product.badge}</Text>
+        </View>
+      ) : null}
+      <View style={styles.productDetailsPanel}>
+        <Text style={styles.productDetailsText}>Ingredients: pasteurised cow's milk, salt, non-animal rennet.</Text>
+        <Text style={styles.productDetailsText}>Contains: milk.</Text>
+        <Text style={styles.productDetailsText}>Keep refrigerated. Use within 3 days of opening.</Text>
+        <Text style={styles.productDetailsText}>Slice and grill or fry until golden.</Text>
+      </View>
       <View style={styles.quantityRow}>
-        <Pressable disabled={!isAvailable} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, !isAvailable && styles.disabledButton]} onPress={onDecrease}>
+        <Pressable disabled={!isAvailable || pendingQty <= 1} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, (!isAvailable || pendingQty <= 1) && styles.disabledButton]} onPress={() => setPendingQty((current) => Math.max(1, current - 1))}>
           <Text style={[styles.quantityLabel, isMobile && styles.quantityLabelMobile]}>-</Text>
         </Pressable>
-        <Text style={styles.quantityValue}>{quantity}</Text>
-        <Pressable disabled={!isAvailable} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, !isAvailable && styles.disabledButton]} onPress={onIncrease}>
+        <Text style={styles.quantityValue}>{pendingQty}</Text>
+        <Pressable disabled={!isAvailable} style={[styles.quantityButton, isMobile && styles.quantityButtonMobile, !isAvailable && styles.disabledButton]} onPress={() => setPendingQty((current) => current + 1)}>
           <Text style={[styles.quantityLabel, isMobile && styles.quantityLabelMobile]}>+</Text>
         </Pressable>
       </View>
-      <Pressable disabled={!isAvailable} style={[styles.primaryButton, isMobile && styles.primaryButtonMobile, !isAvailable && styles.disabledPrimaryButton]} onPress={onAdd}>
-        <Text style={[styles.primaryButtonLabel, isMobile && styles.primaryButtonLabelMobile]}>{isAvailable ? 'Add to Cart' : 'Available Soon'}</Text>
+      {quantity > 0 ? <Text style={styles.inCartText}>In cart: {quantity}</Text> : null}
+      <Pressable disabled={!isAvailable} style={[styles.primaryButton, isMobile && styles.primaryButtonMobile, !isAvailable && styles.disabledPrimaryButton]} onPress={handleAdd}>
+        <Text style={[styles.primaryButtonLabel, isMobile && styles.primaryButtonLabelMobile]}>{added ? 'Added to cart \u2713' : isAvailable ? 'Add to Cart' : 'Available Soon'}</Text>
       </Pressable>
     </View>
   );
@@ -1902,7 +1882,7 @@ function PublicCartPage({
   const subtotal = selectedItems.reduce((sum, item) => sum + item.qty * item.effectivePrice, 0);
 
   return (
-    <SectionShell eyebrow="Cart" title="Cart and checkout" description="Sign in or create an account to complete checkout with existing server-side pricing.">
+    <SectionShell eyebrow="Cart" title="Cart and checkout" description="Sign in or create an account to complete checkout.">
       <View style={[styles.inlineCard, isMobile && styles.inlineCardMobile]}>
         <Text style={[styles.inlineCardTitle, isMobile && styles.inlineCardTitleMobile]}>Cart</Text>
         {selectedItems.length ? (
@@ -1947,18 +1927,7 @@ function PublicCartPage({
 }
 
 function RecipesPage() {
-  const { width } = useWindowDimensions();
-  const isMobile = shouldUseMobileStyles(width);
-
-  return (
-    <>
-      <RecipesSection />
-      <View style={[styles.noticeCard, isMobile && styles.noticeCardMobile]}>
-        <Text style={[styles.noticeTitle, isMobile && styles.noticeTitleMobile]}>Recipes are inspiration only</Text>
-        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Prepared dishes never become products, cart items, inventory, checkout lines, or orderable food.</Text>
-      </View>
-    </>
-  );
+  return <RecipesSection />;
 }
 
 function RecipesSection({ onNavigate }: { onNavigate?: (page: any) => void } = {}) {
@@ -1966,7 +1935,7 @@ function RecipesSection({ onNavigate }: { onNavigate?: (page: any) => void } = {
   const isMobile = shouldUseMobileStyles(width);
   
   return (
-    <SectionShell eyebrow="Halloumi Inspiration" title="Recipes and serving ideas" description="Ideas to inspire your cooking. We sell halloumi cheese — recipes are for inspiration only.">
+    <SectionShell eyebrow="Halloumi Inspiration" title="Serving ideas" description="Ideas to inspire your cooking with Grassland Cheese halloumi.">
       <View style={[styles.recipeGrid, isMobile && styles.recipeGridMobile]}>
         {recipeFeatures.map((recipe) => (
           <View key={recipe.title} style={[styles.recipeCard, isMobile && styles.recipeCardMobile]}>
@@ -2466,6 +2435,13 @@ function ContactPage({ onNavigate }: { onNavigate: (page: any) => void }) {
 
   return (
     <SectionShell eyebrow="Contact" title="Get in touch" description="Send us a general enquiry or a wholesale enquiry and the Grassland Cheese team will respond.">
+      <View style={[styles.inlineCard, isMobile && styles.inlineCardMobile]}>
+        <Text style={[styles.inlineCardTitle, isMobile && styles.inlineCardTitleMobile]}>Grassland Cheese</Text>
+        <Pressable onPress={() => void openExternalUrl('mailto:info@grasslandcheese.com')} accessibilityRole="link" accessibilityLabel="Email Grassland Cheese at info@grasslandcheese.com">
+          <Text style={styles.contactEmailLink}>info@grasslandcheese.com</Text>
+        </Pressable>
+        <Text style={styles.metaText}>Auckland, New Zealand</Text>
+      </View>
       <GeneralContactForm isMobile={isMobile} />
       <WholesaleContactForm isMobile={isMobile} />
       <View style={[styles.noticeCard, isMobile && styles.noticeCardMobile]}>
@@ -2673,7 +2649,7 @@ END:VCARD`;
 
 function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } = {}) {
   const [businessName, setBusinessName] = useState('');
-  const [businessType, setBusinessType] = useState<'CAFÉ' | 'RESTAURANT' | 'DELI' | 'RETAILER' | 'DISTRIBUTOR' | 'OTHER'>('CAFÉ');
+  const [businessType, setBusinessType] = useState<'CAFÉ' | 'RESTAURANT' | 'DELI' | 'RETAILER' | 'DISTRIBUTOR' | 'OTHER' | ''>('');
   const [nzbn, setNzbn] = useState('');
   const [contactName, setContactName] = useState('');
   const [email, setEmail] = useState('');
@@ -2728,6 +2704,9 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
     if (contactName.trim().length < 1) {
       return 'Enter a contact name.';
     }
+    if (!businessType) {
+      return 'Select your business type.';
+    }
     if (!emailPattern.test(email.trim())) {
       return 'Enter a valid email address.';
     }
@@ -2752,7 +2731,7 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
     try {
       await submitApplication.mutateAsync({
         businessName: businessName.trim(),
-        businessType,
+        businessType: businessType as Exclude<typeof businessType, ''>,
         nzbn: nzbn.trim() || undefined,
         contactName: contactName.trim(),
         email: email.trim(),
@@ -2765,7 +2744,7 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
       });
       setSubmitted(true);
       setBusinessName('');
-      setBusinessType('CAFÉ');
+      setBusinessType('');
       setNzbn('');
       setContactName('');
       setEmail('');
@@ -2792,6 +2771,7 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
   return (
     <View style={styles.inlineCard}>
       <Text style={styles.inlineCardTitle}>Wholesale Application</Text>
+      <Text style={styles.metaText}>Fields marked * are required.</Text>
 
       {/* Generic server error banner */}
       {serverError && !Object.keys(fieldErrors).length ? (
@@ -2801,25 +2781,26 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
       ) : null}
 
       <FieldWithError
-        label="Business name"
+        label="Business name *"
         value={businessName}
         onChangeText={setBusinessName}
         error={fieldErrors.businessName}
       />
 
       <View style={styles.fieldWrap}>
-        <Text style={styles.fieldLabel}>Business type</Text>
+        <Text style={styles.fieldLabel}>Business type *</Text>
         <SegmentedControl
           groupLabel="Business type"
           value={businessType}
           options={businessTypeOptions}
           onChange={(value) => setBusinessType(value as typeof businessType)}
         />
+        {fieldErrors.businessType ? <Text style={styles.errorText}>{fieldErrors.businessType}</Text> : null}
       </View>
 
       <FieldWithError
-        label="NZBN (13 digits)"
-        placeholder="9429000000000"
+        label="NZBN (optional, 13 digits)"
+        placeholder="13-digit NZBN"
         value={nzbn}
         onChangeText={setNzbn}
         inputMode="numeric"
@@ -2828,14 +2809,14 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
       />
 
       <FieldWithError
-        label="Contact name"
+        label="Contact name *"
         value={contactName}
         onChangeText={setContactName}
         error={fieldErrors.contactName}
       />
 
       <FieldWithError
-        label="Email"
+        label="Email *"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -2852,7 +2833,7 @@ function WholesaleApplicationForm({ isMobile = false }: { isMobile?: boolean } =
       />
 
       <FieldWithError
-        label="Delivery address"
+        label="Delivery address *"
         value={deliveryAddress}
         onChangeText={setDeliveryAddress}
         multiline
@@ -2970,7 +2951,7 @@ function AccountPage({
   const isMobile = shouldUseMobileStyles(width);
 
   return (
-    <SectionShell eyebrow="Customer Account" title="Sign in or create your account" description="Access customer ordering, save your place for future halloumi purchases, and keep wholesale enquiries moving through the existing account flow.">
+    <SectionShell eyebrow="Customer Account" title="Sign in or create your account" description="Access customer ordering, save your place for future halloumi purchases, and keep wholesale enquiries in one place.">
       <View style={[styles.inlineTwoColumnRow, isMobile && styles.inlineTwoColumnRowMobile]}>
         <View style={styles.inlineCardColumn}>
           <View style={[styles.brandPanelCard, isMobile && styles.brandPanelCardMobile]}>
@@ -2978,8 +2959,8 @@ function AccountPage({
             <Text style={[styles.brandPanelTitle, isMobile && styles.brandPanelTitleMobile]} numberOfLines={3}>{brandName}</Text>
             <Text style={[styles.brandPanelSubtitle, isMobile && styles.brandPanelSubtitleMobile]}>Premium New Zealand Halloumi made for grilling, frying and sharing.</Text>
             <Text style={[styles.brandPanelMeta, isMobile && styles.brandPanelMetaMobile]}>{brandStatement}</Text>
-            <Pressable style={[styles.secondaryButton, isMobile && styles.secondaryButtonMobile]} onPress={() => onNavigate('shop')}>
-              <Text style={styles.secondaryButtonLabel}>Browse Halloumi</Text>
+            <Pressable style={[styles.secondaryButton, styles.brandPanelButton, isMobile && styles.secondaryButtonMobile]} onPress={() => onNavigate('shop')}>
+              <Text style={[styles.secondaryButtonLabel, styles.brandPanelButtonLabel]}>Browse Halloumi</Text>
             </Pressable>
           </View>
         </View>
@@ -3349,12 +3330,6 @@ function AuthPanel({ onAuthenticated }: { onAuthenticated: (token: string, user:
           <Text style={styles.secondaryButtonLabel}>Back to Customer Login</Text>
         </Pressable>
       )}
-      <View style={styles.adminAccessSection}>
-        <Text style={styles.adminAccessLabel}>Admin Access</Text>
-        <Pressable onPress={() => changeMode('admin-login')}>
-          <Text style={styles.adminAccessLink}>Admin Login</Text>
-        </Pressable>
-      </View>
     </View>
   );
 }
@@ -3668,7 +3643,7 @@ const styles = StyleSheet.create({
     color: '#123524',
   },
   brandTagline: {
-    color: '#8a6b2f',
+    color: '#6f5320',
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -3683,9 +3658,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   navRowMobile: {
-    flexWrap: 'nowrap',
+    flexWrap: 'wrap',
     gap: 4,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
   },
   navButton: {
     borderRadius: 999,
@@ -3821,7 +3796,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   sectionEyebrow: {
-    color: '#8a6b2f',
+    color: '#6f5320',
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 1.1,
@@ -3932,8 +3907,66 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   detailsButtonLabel: {
-    color: '#8a6b2f',
+    color: '#6f5320',
     fontWeight: '700',
+  },
+  trustBar: {
+    backgroundColor: '#f5efe0',
+    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    marginVertical: 8,
+  },
+  trustBarText: {
+    color: '#123524',
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  unitPriceText: {
+    fontSize: 14,
+    color: '#4d5c54',
+    fontWeight: '600',
+  },
+  bestValueBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#f5e7b2',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  bestValueBadgeText: {
+    color: '#6d5216',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  inCartText: {
+    color: '#1f5c43',
+    fontWeight: '700',
+  },
+  productDetailsPanel: {
+    backgroundColor: '#f5efe0',
+    borderRadius: 14,
+    padding: 12,
+    gap: 6,
+  },
+  productDetailsText: {
+    color: '#123524',
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  contactEmailLink: {
+    color: '#1f5c43',
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+    fontSize: 16,
+  },
+  brandPanelButton: {
+    backgroundColor: '#fffdf8',
+    borderColor: '#fffdf8',
+  },
+  brandPanelButtonLabel: {
+    color: '#123524',
   },
   quantityPanel: {
     gap: 8,
@@ -4483,20 +4516,6 @@ const styles = StyleSheet.create({
   authPanelSubtitleMobile: {
     fontSize: 13,
     lineHeight: 20,
-  },
-  adminAccessSection: {
-    marginTop: 12,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: '#e7ddc9',
-    alignItems: 'center',
-    gap: 4,
-  },
-  adminAccessLabel: {
-    fontSize: 12,
-    color: '#8a8375',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   adminAccessLink: {
     fontSize: 13,
