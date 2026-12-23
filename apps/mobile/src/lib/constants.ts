@@ -24,4 +24,16 @@ export const SOCIAL_LINKS = [
     backgroundColor: '#0A66C2',
     url: 'https://www.linkedin.com/in/teyfik-ayyildiz-1ba379439',
   },
+  {
+    label: 'X',
+    iconName: 'twitter' as const,
+    backgroundColor: '#000000',
+    url: 'https://x.com/GrasslandCheese',
+  },
+  {
+    label: 'YouTube',
+    iconName: 'youtube' as const,
+    backgroundColor: '#ff0000',
+    url: 'https://www.youtube.com/@GrasslandCheese-r1x',
+  },
 ] as const;
