@@ -1053,6 +1053,7 @@ function SiteHeader({
   
   // Mobile and desktop navigation items
   const mainNavItems: Array<{ label: string; page: SignedInPage | PublicPage; shortLabel?: string }> = [
+    { label: 'Home', page: 'home', shortLabel: 'Home' },
     { label: 'Shop', page: 'shop', shortLabel: 'Shop' },
     { label: 'Recipes', page: 'recipes', shortLabel: 'Recipes' },
     { label: session ? 'Account' : 'Login', page: 'account', shortLabel: session ? 'Account' : 'Login' },
@@ -1061,14 +1062,14 @@ function SiteHeader({
 
   return (
     <View style={[styles.headerShell, isCompact && styles.headerShellCompact]}>
-      <Pressable style={styles.brandLockup} onPress={() => onNavigate('home')}>
+      <Pressable style={styles.brandLockup} onPress={() => onNavigate('home')} accessibilityRole="button" accessibilityLabel="Grassland Cheese home">
         <Image source={grasslandLogo} style={[styles.headerLogo, isMobile && styles.headerLogoMobile]} resizeMode="contain" accessibilityLabel="Grassland Cheese logo" />
       </Pressable>
       <View style={[styles.navRow, isMobile && styles.navRowMobile]}>
         {mainNavItems.map((item) => {
           const selected = item.page === currentPage;
           return (
-            <Pressable key={item.page} style={[styles.navButton, isMobile && styles.navButtonMobile, selected && styles.navButtonActive]} onPress={() => onNavigate(item.page)}>
+            <Pressable key={item.page} style={[styles.navButton, isMobile && styles.navButtonMobile, selected && styles.navButtonActive]} onPress={() => onNavigate(item.page)} accessibilityRole="button" accessibilityLabel={item.page === 'home' ? 'Home' : item.label} accessibilityState={{ selected }}>
               <Text style={[styles.navButtonText, isMobile && styles.navButtonTextMobile, selected && styles.navButtonTextActive]} numberOfLines={1}>{item.label}</Text>
             </Pressable>
           );
@@ -1121,6 +1122,7 @@ function SiteFooter({
     url: string;
   };
   const footerLinks: Array<{ label: string; page: SignedInPage | PublicPage; shortLabel?: string }> = [
+    { label: 'Home', page: 'home', shortLabel: 'Home' },
     { label: 'Shop', page: 'shop', shortLabel: 'Shop' },
     { label: 'Recipes', page: 'recipes', shortLabel: 'Recipes' },
     { label: 'Wholesale', page: 'wholesale', shortLabel: 'Wholesale' },
