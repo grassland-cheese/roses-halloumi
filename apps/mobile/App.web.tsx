@@ -1211,7 +1211,6 @@ function HomePage({
       <TrustBar />
       <PublicShopSection onNavigate={onNavigate} shopProducts={shopProducts} quantities={quantities} adjustQuantity={adjustQuantity} />
       <WhyGrasslandSection />
-      <RecipesSection onNavigate={onNavigate} />
       <StorySection />
       <WholesaleSection onNavigate={onNavigate} />
     </>
