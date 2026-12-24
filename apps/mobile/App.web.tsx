@@ -3368,9 +3368,13 @@ function AuthPanel({ onAuthenticated, onNavigate }: { onAuthenticated: (token: s
       <Pressable disabled={loading} style={[styles.primaryButton, isMobile && styles.primaryButtonMobile, loading && styles.disabledPrimaryButton]} onPress={() => void submit()}>
         <Text style={styles.primaryButtonLabel}>{loading ? 'Please wait…' : mode === 'customer-register' ? 'Create account' : 'Sign in'}</Text>
       </Pressable>
-      <Pressable accessibilityRole="link" accessibilityLabel="Privacy Policy" onPress={() => onNavigate('privacy')}>
-        <Text style={styles.adminAccessLink}>Privacy Policy</Text>
-      </Pressable>
+      <Text style={styles.authLegalText}>
+        By continuing, you acknowledge the{' '}
+        <Text accessibilityRole="link" style={styles.authLegalLink} onPress={() => onNavigate('terms')}>Terms of Service</Text>
+        {' '}and{' '}
+        <Text accessibilityRole="link" style={styles.authLegalLink} onPress={() => onNavigate('privacy')}>Privacy Policy</Text>
+        .
+      </Text>
       {mode === 'customer-login' ? (
         <>
           <Text style={styles.metaText}>Don&apos;t have an account?</Text>
@@ -4557,6 +4561,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#4d5c54',
     textDecorationLine: 'underline',
+  },
+  authLegalText: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#4d5c54',
+    textAlign: 'center',
+  },
+  authLegalLink: {
+    fontWeight: '700',
+    color: '#2563eb',
   },
   inlineTwoColumnRow: {
     flexDirection: 'row',

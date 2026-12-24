@@ -8,7 +8,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.grasslandcheese.app",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "icon": "./assets/grassland-cheese-app-icon.png",
       "splash": {
         "image": "./assets/grassland-cheese-logo.png",
@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "com.grasslandcheese.app",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
