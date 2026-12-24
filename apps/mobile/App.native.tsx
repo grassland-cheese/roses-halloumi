@@ -3014,7 +3014,7 @@ function AccountPage({
           </View>
         </View>
         <View style={styles.inlineCardColumn}>
-          <AuthPanel onAuthenticated={onAuthenticated} />
+          <AuthPanel onAuthenticated={onAuthenticated} onNavigate={onNavigate} />
         </View>
       </View>
     </SectionShell>
@@ -3155,7 +3155,7 @@ function getResetTokenFromWebLocation(): string | null {
   return params.get('token');
 }
 
-function AuthPanel({ onAuthenticated }: { onAuthenticated: (token: string, user: SessionUser) => Promise<void> }) {
+function AuthPanel({ onAuthenticated, onNavigate }: { onAuthenticated: (token: string, user: SessionUser) => Promise<void>; onNavigate: (page: PublicPage) => void }) {
   const { width } = useWindowDimensions();
   const isMobile = shouldUseMobileStyles(width);
   const initialResetToken = useMemo(() => getResetTokenFromWebLocation(), []);
@@ -3366,6 +3366,9 @@ function AuthPanel({ onAuthenticated }: { onAuthenticated: (token: string, user:
       {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
       <Pressable disabled={loading} style={[styles.primaryButton, isMobile && styles.primaryButtonMobile, loading && styles.disabledPrimaryButton]} onPress={() => void submit()}>
         <Text style={styles.primaryButtonLabel}>{loading ? 'Please wait…' : mode === 'customer-register' ? 'Create account' : 'Sign in'}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="link" accessibilityLabel="Privacy Policy" onPress={() => onNavigate('privacy')}>
+        <Text style={styles.adminAccessLink}>Privacy Policy</Text>
       </Pressable>
       {mode === 'customer-login' ? (
         <>
