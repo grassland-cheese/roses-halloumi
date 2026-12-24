@@ -1169,7 +1169,7 @@ function SiteFooter({
           ))}
         </View>
       </View>
-      <Text style={[styles.footerMeta, isMobile && styles.footerMetaMobile]}>Premium New Zealand halloumi — Auckland, New Zealand · info@grasslandcheese.com</Text>
+      <Text style={[styles.footerMeta, isMobile && styles.footerMetaMobile]}>Premium New Zealand halloumi — Auckland, New Zealand · info@grasslandcheese.com · 0800 422 175</Text>
     </View>
   );
 }
@@ -2440,6 +2440,9 @@ function ContactPage({ onNavigate }: { onNavigate: (page: any) => void }) {
         <Pressable onPress={() => void openExternalUrl('mailto:info@grasslandcheese.com')} accessibilityRole="link" accessibilityLabel="Email Grassland Cheese at info@grasslandcheese.com">
           <Text style={styles.contactEmailLink}>info@grasslandcheese.com</Text>
         </Pressable>
+        <Pressable onPress={() => void openExternalUrl('tel:0800422175')} accessibilityRole="link" accessibilityLabel="Call Grassland Cheese on 0800 422 175">
+          <Text style={styles.contactEmailLink}>0800 422 175</Text>
+        </Pressable>
         <Text style={styles.metaText}>Auckland, New Zealand</Text>
       </View>
       <GeneralContactForm isMobile={isMobile} />
@@ -2917,10 +2920,56 @@ function PrivacyPage() {
   const isMobile = shouldUseMobileStyles(width);
 
   return (
-    <SectionShell eyebrow="Privacy" title="Privacy" description="A concise overview for the current ordering experience.">
+    <SectionShell eyebrow="Privacy" title="Privacy Policy" description="How Grassland Cheese collects, uses and protects your personal information.">
       <View style={[styles.noticeCard, isMobile && styles.noticeCardMobile]}>
-        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Grassland Cheese uses account and order details to support sign-in, customer account access, ordering, and order history within the current application experience.</Text>
-        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>More detailed privacy content can be published here without changing the existing customer ordering flow.</Text>
+        <Text style={styles.inlineCardTitle}>Last updated: 25 December 2026</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Grassland Cheese ("we", "us") sells premium New Zealand halloumi through grasslandcheese.com and the Grassland Cheese mobile app. This policy explains what personal information we collect, why, and what choices you have. We handle personal information in line with the Privacy Act 2020 (New Zealand).</Text>
+        <Text style={styles.inlineCardTitle}>What we collect</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>When you create an account, place an order, apply for wholesale supply, or contact us, we may collect:</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• your name, email address and phone number;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• your delivery address;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• your order and purchase history;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• wholesale details you provide, such as business name, business type, NZBN (if you give it) and expected volumes;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• messages you send us, including support and wholesale enquiries and order notes.</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Payment card details are entered on Stripe's secure checkout page. We never see or store your full card number.</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Our app does not use advertising or analytics tracking, and does not collect your location, contacts, photos, or device identifiers for tracking.</Text>
+        <Text style={styles.inlineCardTitle}>Why we collect it</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>We use this information to:</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• create and manage your account;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• process, deliver and support your orders;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• assess and manage wholesale applications and supply;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• answer your enquiries;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• keep records we are required to keep for tax and accounting; and</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• protect our website, app and customers from fraud or misuse.</Text>
+        <Text style={styles.inlineCardTitle}>Who we share it with</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>We share personal information only with service providers who help us run the business, and only as needed:</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• Stripe — payment processing;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• Brevo — sending order and enquiry emails;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• Railway — website, app and database hosting;</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>• delivery providers — delivery address and parcel details needed to quote and deliver your order.</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>We do not sell personal information. We may disclose information if required by New Zealand law.</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Some providers may store information on servers outside New Zealand. We use reputable providers with their own privacy and security commitments.</Text>
+        <Text style={styles.inlineCardTitle}>How we protect it</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Passwords are stored hashed, not in plain text. Access to customer information is limited to people who need it to run Grassland Cheese. No system is perfectly secure, but we take reasonable steps to protect your information from loss, misuse and unauthorised access.</Text>
+        <Text style={styles.inlineCardTitle}>How long we keep it, and deleting your account</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>We keep account and order information while your account is active and for as long as we need it for accounting, tax and legal records.</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>If you delete your account in the app, your account is closed and you can no longer sign in with it. We may retain order records that we are legally required to keep, and we will delete or de-identify other personal information when it is no longer needed.</Text>
+        <Text style={styles.inlineCardTitle}>Your rights</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>You can ask us for a copy of the personal information we hold about you, and ask us to correct it if it is wrong. Contact us at info@grasslandcheese.com or 0800 422 175. We will respond within a reasonable time, as required by the Privacy Act 2020.</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>If you are not happy with how we handle your personal information, you can contact the Office of the Privacy Commissioner (privacy.org.nz).</Text>
+        <Text style={styles.inlineCardTitle}>Cookies and website chat</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Our website may use essential cookies needed for the site and cart to work, and a website chat tool so you can message us. Messages you send through chat are handled as enquiries under this policy.</Text>
+        <Text style={styles.inlineCardTitle}>Changes to this policy</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>If we change this policy, we will update this page and the "last updated" date above.</Text>
+        <Text style={styles.inlineCardTitle}>Contact</Text>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Grassland Cheese</Text>
+        <Pressable onPress={() => void openExternalUrl('mailto:info@grasslandcheese.com')} accessibilityRole="link" accessibilityLabel="Email Grassland Cheese at info@grasslandcheese.com">
+          <Text style={styles.contactEmailLink}>Email: info@grasslandcheese.com</Text>
+        </Pressable>
+        <Pressable onPress={() => void openExternalUrl('tel:0800422175')} accessibilityRole="link" accessibilityLabel="Call Grassland Cheese on 0800 422 175">
+          <Text style={styles.contactEmailLink}>Phone: 0800 422 175</Text>
+        </Pressable>
+        <Text style={[styles.noticeText, isMobile && styles.noticeTextMobile]}>Website: https://grasslandcheese.com/</Text>
       </View>
     </SectionShell>
   );
