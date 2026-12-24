@@ -8,7 +8,7 @@ workflows:
         bundle_identifier: com.grasslandcheese.app
       groups:
         - grassland_cheese_ios
-      variables:
+      vars:
         EXPO_PUBLIC_API_URL: https://dairy-salesapi-production.up.railway.app/trpc
       xcode: latest
       node: 22.13
