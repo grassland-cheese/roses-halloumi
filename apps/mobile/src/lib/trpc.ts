@@ -33,7 +33,15 @@ function getApiUrl() {
     return apiUrl;
   }
 
-  if (Platform.OS === 'web' && !isLocalWebHost() && isProductionRailwayWebHost()) {
+  // Native release builds must never crash on launch because a build-time
+  // env var was missing/placeholder in CI. Fall back to the production API
+  // (same endpoint documented in APP_REVIEW_SETUP.md). Local native dev can
+  // still override via EXPO_PUBLIC_API_URL.
+  if (Platform.OS !== 'web') {
+    return WEB_PRODUCTION_API_URL;
+  }
+
+  if (!isLocalWebHost() && isProductionRailwayWebHost()) {
     return WEB_PRODUCTION_API_URL;
   }
 
