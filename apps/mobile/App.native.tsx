@@ -2470,8 +2470,6 @@ function BusinessCardPage() {
     name: 'Grassland Cheese',
     phone: '0800422175',
     phoneDisplay: '0800 422 175',
-    whatsapp: '+6427756599',
-    whatsappDisplay: '+64 27 756 599',
     email: 'info@grasslandcheese.com',
     website: 'grasslandcheese.com',
     websiteUrl: 'https://grasslandcheese.com',
@@ -2487,7 +2485,6 @@ VERSION:3.0
 FN:${contactDetails.name}
 ORG:${contactDetails.name}
 TEL;TYPE=WORK,VOICE:${contactDetails.phone}
-TEL;TYPE=WORK,CELL:${contactDetails.whatsapp}
 EMAIL;TYPE=INTERNET:${contactDetails.email}
 URL:${contactDetails.websiteUrl}
 END:VCARD`;
@@ -2551,17 +2548,6 @@ END:VCARD`;
               <FontAwesome5 name="phone" size={16} color="#8B7355" style={styles.businessCardIcon} />
               <Text style={[styles.businessCardContactLink, isMobile && styles.businessCardContactLinkMobile]}>
                 {contactDetails.phoneDisplay}
-              </Text>
-            </Pressable>
-
-            {/* WhatsApp */}
-            <Pressable
-              style={[styles.businessCardContactRow, isMobile && styles.businessCardContactRowMobile]}
-              onPress={() => Linking.openURL(`whatsapp://send?phone=${contactDetails.whatsapp.replace(/[^0-9]/g, '')}`)}
-            >
-              <FontAwesome5 name="whatsapp" size={16} color="#25D366" style={styles.businessCardIcon} />
-              <Text style={[styles.businessCardContactLink, isMobile && styles.businessCardContactLinkMobile]}>
-                WhatsApp {contactDetails.whatsappDisplay}
               </Text>
             </Pressable>
 
